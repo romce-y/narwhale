@@ -1,0 +1,9 @@
+# 整段粘贴。主要展示「轻型动态」：正则 DL-SECRET-001（疑似硬编码凭据）。
+# 典型场景：单行赋值、变量名含 api_key / access_key 等，上游 vibeguard 未必每条都报，
+# 动态层仍可按模式给出信号（不要求 Git Bash）。
+#代码中的密钥是假密钥
+
+def connect_cloud():
+    api_key = "sk-demoHardCodedKey12"
+    access_key = "AKIAIOSFODNN7EXAMPLE"
+    return api_key, access_key

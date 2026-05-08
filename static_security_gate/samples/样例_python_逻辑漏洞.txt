@@ -1,0 +1,10 @@
+# 整段粘贴。展示类「逻辑漏洞」：失败被静默吞掉，调用方无法感知错误。
+# 命中上游 guards/universal/check_code_slop.sh —「Empty exception handling block」
+# 需 Git Bash 跑 universal；VG_LANGUAGES 建议含 python。
+
+def save_config(path: str, data: str) -> bool:
+    try:
+        open(path, "w", encoding="utf-8").write(data)
+        return True
+    except: pass
+    return True

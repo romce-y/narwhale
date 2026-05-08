@@ -1,0 +1,8 @@
+// 整段粘贴。仅命中上游 vibeguard：guards/typescript/*.sh（TS-01、TS-03 等）
+// VG_LANGUAGES 须含 typescript；需 Git Bash；建议 ast-grep。临时文件按本工程映射为 .ts。
+
+function demo() {
+  console.log("debug");
+  const x: any = 1;
+  return x;
+}

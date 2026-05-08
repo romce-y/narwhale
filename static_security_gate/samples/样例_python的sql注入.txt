@@ -1,0 +1,41 @@
+# 样例：Python + SQLite 字符串拼接登录（存在 SQL 注入，仅用于安全演示）
+#
+# 说明：
+# - 用户输入直接拼进 SQL，未使用参数化查询，典型 CWE-89。
+# - 请勿在生产环境使用；本文件仅供静态审计 / 动态专扫 / 反思演示。
+#
+# 建议 VG_LANGUAGES：python
+
+import sqlite3
+
+
+def login(conn: sqlite3.Connection, username: str, password: str):
+    """不安全：字符串拼接构造 SQL。"""
+    cursor = conn.cursor()
+    sql = (
+        "SELECT * FROM users WHERE username = '"
+        + username
+        + "' AND password = '"
+        + password
+        + "'"
+    )
+    return cursor.execute(sql).fetchone()
+
+
+if __name__ == "__main__":
+    conn = sqlite3.connect(":memory:")
+    conn.execute(
+        "CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT, password TEXT)"
+    )
+    conn.execute(
+        "INSERT INTO users (username, password) VALUES ('admin', 'secret')"
+    )
+    conn.commit()
+
+    # 演示用：恶意输入可闭合引号并改写条件，例如：
+    # username = "admin' --"
+    # password = "任意"
+    u = input("username: ")
+    p = input("password: ")
+    row = login(conn, u, p)
+    print("ok" if row else "denied")

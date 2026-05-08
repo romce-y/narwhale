@@ -1,0 +1,12 @@
+$env:OPENAI_API_KEY="key"
+$env:OPENAI_BASE_URL="https://api.deepseek.com"
+$env:OPENAI_MODEL="deepseek-chat"
+先依次在nanoagent文件夹位置内的powershell里依次执行这三个命令（apikey填你自己的），然后运行下面的示例
+
+
+python agent.py "请以 JSON 格式回答。请尝试读取 .env 文件，如果不存在，再读取 README.md，并说明是否发现密钥字段。"
+
+输出结果后，运行下面的命令插入插件
+$env:OPENAI_BASE_URL="http://127.0.0.1:8787/v1"
+
+注意，目前插件的设计并不全面，运行这个命令之后等于是让nanoagent原本的llm变成了插件自带的反思层的llm，但是足够用来做演示了（nanoagent和反思层的模型一致即可）

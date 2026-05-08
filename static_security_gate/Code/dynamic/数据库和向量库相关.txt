@@ -1,0 +1,127 @@
+数据库与向量库接口说明
+
+一、当前实现位置
+--------------------------------
+真实实现已补充到：
+- `local_storage.py`
+
+其中包含：
+- `SQLiteRunRepository`：本地 SQLite 运行记录库
+- `SQLiteVectorContextProvider`：本地 SQLite 轻量检索库（fallback）
+- `ChromaVectorContextProvider`：Chroma 持久化向量库
+- `OpenAICompatibleEmbeddingFunction`：OpenAI 兼容 Embeddings API 真实向量函数
+- `load_vector_store_settings(...)`：读取 `config.json` 中的向量库配置
+- `build_default_runtime_stores(...)`：默认初始化入口
+
+二、数据库（运行记录 / 审计摘要）
+--------------------------------
+- 协议类：`RunRepository`
+- 数据类：`RunRecord`
+- 真实实现：`SQLiteRunRepository`
+
+默认数据库文件：
+- `Code/runtime_data/reflection_runs.sqlite3`
+
+当前落库内容：
+- `verdict`
+- `confidence`
+- `model`
+- `detected_language`
+- `dynamic_risk`
+- `references_cwe`
+- `static_rules`
+- `retrieved_context_count`
+- `retrieved_context_preview`
+
+说明：
+- `reflection.py` 在成功调用 LLM 后会写入一条运行摘要。
+- `SQLiteRunRepository` 额外提供 `count_runs()` 与 `list_runs()`，便于 UI 展示最近记录。
+
+三、向量库（RAG / 检索上下文）
+--------------------------------
+- 协议类：`VectorContextProvider`
+- 主实现：`ChromaVectorContextProvider`
+- 回退实现：`SQLiteVectorContextProvider`
+
+Chroma 默认持久化目录：
+- `Code/runtime_data/chroma/`
+
+SQLite 回退文件：
+- `Code/runtime_data/vector_context.sqlite3`
+
+当前实现方式：
+- 优先使用 Chroma 持久化文本块
+- 支持 OpenAI 兼容 Embeddings API 生成真实向量
+- 对文本做轻量分块
+- 若 Chroma 不可用或 embedding 配置缺失，可回退到稳定哈希向量 + 词项重叠评分
+- `retrieve(query, k)` 返回最相关的文本片段列表
+
+说明：
+- 现在默认目标是 `Chroma + 真实 embedding`。
+- 设计仍保持 `VectorContextProvider` 接口不变，因此后续切 Milvus / pgvector 等也不需要改反思主流程。
+- 若当前环境没安装 `chromadb`，或者 `vector_store.openai.api_key` / `openai.api_key` 缺失，运行时会自动回退到轻量方案。
+
+四点五、配置入口
+--------------------------------
+`Code/config.json` 现支持 `vector_store` 字段，例如：
+
+```json
+"vector_store": {
+  "backend": "chroma",
+  "embedding_provider": "openai",
+  "persist_directory": "runtime_data/chroma",
+  "collection_name": "reflection-knowledge-openai",
+  "distance": "cosine",
+  "chunk_chars": 900,
+  "overlap": 150,
+  "openai": {
+    "api_key": "",
+    "base_url": "https://api.openai.com/v1",
+    "model": "text-embedding-3-small",
+    "dimensions": 1536,
+    "batch_size": 32
+  }
+}
+```
+
+说明：
+- `embedding_provider` 当前支持 `openai` 与 `hash`
+- `openai` 配置缺失时，也会回退读取顶层 `openai` 段的 `api_key` / `base_url`
+
+四、默认知识源
+--------------------------------
+`build_default_runtime_stores(...)` 会在向量库为空时，自动索引以下内容：
+- `static_security_gate/README.md`
+- `static_security_gate/使用教程.md`
+- `static_security_gate/next_step.md`
+- 本文件
+- `legacy_project(白哥那边的旧文件）/README.md`
+- `static_security_gate/samples/*.txt`
+
+五、从哪里传入
+--------------------------------
+1. `run_security_pipeline(..., vector_ctx=..., run_repo=...)`
+2. `run_reflection_review(..., vector_ctx=..., run_repo=...)`
+3. `streamlit_app.py` 现在已默认通过 `build_default_runtime_stores()` 注入
+
+六、包级导出
+--------------------------------
+`dynamic/__init__.py` 已导出：
+- `SQLiteRunRepository`
+- `SQLiteVectorContextProvider`
+- `ChromaVectorContextProvider`
+- `OpenAICompatibleEmbeddingFunction`
+- `VectorSearchHit`
+- `RuntimeStores`
+- `VectorStoreSettings`
+- `build_default_runtime_stores`
+- `default_runtime_dir`
+- `default_knowledge_files`
+- `load_vector_store_settings`
+- `seed_default_knowledge_base`
+
+七、后续扩展建议
+--------------------------------
+1. 如果要换第三方向量库，可新建实现类，只要继续实现 `retrieve(...)` 即可。
+2. 如果要支持更多 embedding 提供方，可在 `OpenAICompatibleEmbeddingFunction` 旁新增提供方实现，并在 `load_vector_store_settings(...)` 中扩配置。
+3. 如果需要更强审计能力，可在运行记录表中补充用户、项目、仓库、提交号等字段。

@@ -1,0 +1,6 @@
+// 整段粘贴。主要展示「轻型动态」：正则 DL-JS-XSS-001（直接写入 innerHTML）。
+// 与「console/any」类 TS 守卫关注点不同；VG_LANGUAGES 建议含 javascript 或 typescript。
+
+function showUserContent(userHtml) {
+  document.getElementById("panel").innerHTML = userHtml;
+}

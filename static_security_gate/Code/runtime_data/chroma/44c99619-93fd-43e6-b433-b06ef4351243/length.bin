@@ -1,0 +1,9 @@
+# 整段粘贴。主要展示「轻型动态」：Python AST — DL-PY-CMD-001（污点参数 + shell=True）。
+# 参数名 payload 在动态层常见污点名列表中，易被识别为外部输入进入命令执行。
+# VG_LANGUAGES 建议含 python；可不依赖 Bash 也能看到动态信号。
+
+import subprocess
+
+
+def run_user_job(payload: str) -> None:
+    subprocess.run(payload, shell=True

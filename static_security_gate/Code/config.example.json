@@ -1,0 +1,30 @@
+{
+  "active_provider": "openai",
+  "openai": {
+    "api_key": "",
+    "base_url": "https://api.openai.com/v1",
+    "model": "gpt-4o-mini"
+  },
+  "deepseek": {
+    "api_key": "",
+    "base_url": "https://api.deepseek.com",
+    "model": "deepseek-chat"
+  },
+  "vector_store": {
+    "backend": "chroma",
+    "embedding_provider": "openai",
+    "persist_directory": "runtime_data/chroma",
+    "collection_name": "reflection-knowledge-openai",
+    "distance": "cosine",
+    "chunk_chars": 900,
+    "overlap": 150,
+    "openai": {
+      "api_key": "",
+      "base_url": "https://api.openai.com/v1",
+      "model": "text-embedding-3-small",
+      "dimensions": 1536,
+      "batch_size": 32,
+      "timeout_s": 120.0
+    }
+  }
+}

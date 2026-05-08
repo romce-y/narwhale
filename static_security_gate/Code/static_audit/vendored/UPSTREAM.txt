@@ -1,0 +1,5 @@
+Repository: https://github.com/majiayu000/vibeguard
+Commit: b74eb16e69721aa3fe3642806a5c43fde7c4f45f
+License: MIT (see vibeguard/LICENSE or upstream repo)
+
+Vendored subtree: vibeguard/ (full clone for guards/, rules/, docs parity with upstream)

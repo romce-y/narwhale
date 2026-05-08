@@ -1,0 +1,10 @@
+// 整段粘贴 
+// VG_LANGUAGES 须含 go；需 Git Bash；建议 ast-grep。
+
+package main
+
+import "os"
+
+func main() {
+	_ = os.Remove("nonexistent-tmp.txt")
+}

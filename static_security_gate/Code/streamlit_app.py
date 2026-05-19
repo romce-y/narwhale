@@ -10,8 +10,9 @@ import os
 import sys
 import time
 from datetime import datetime, timedelta, timezone
+from html import escape
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 _CODE_ROOT = Path(__file__).resolve().parent
 if str(_CODE_ROOT) not in sys.path:
@@ -128,6 +129,329 @@ def _safe_dict(value: Any) -> dict[str, Any]:
 
 def _safe_list(value: Any) -> list[Any]:
     return value if isinstance(value, list) else []
+
+
+def _html(value: Any) -> str:
+    return escape(str(value), quote=True)
+
+
+def _apply_presentation_theme() -> None:
+    st.markdown(
+        """
+<style>
+:root {
+  --sg-ink: #172033;
+  --sg-muted: #64748b;
+  --sg-line: #dbe3ef;
+  --sg-panel: rgba(255, 255, 255, 0.78);
+  --sg-blue: #2563eb;
+  --sg-green: #059669;
+  --sg-amber: #d97706;
+  --sg-red: #dc2626;
+  --sg-radius: 8px;
+}
+
+.stApp {
+  background:
+    linear-gradient(180deg, rgba(248, 250, 252, 0.96), rgba(241, 245, 249, 0.96)),
+    linear-gradient(90deg, rgba(37, 99, 235, 0.045) 1px, transparent 1px),
+    linear-gradient(rgba(5, 150, 105, 0.04) 1px, transparent 1px);
+  background-size: auto, 36px 36px, 36px 36px;
+}
+
+[data-testid="stAppViewContainer"] > .main .block-container {
+  max-width: 1280px;
+  padding-top: 2rem;
+  padding-bottom: 4rem;
+}
+
+[data-testid="stHeader"] {
+  background: rgba(248, 250, 252, 0.78);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(203, 213, 225, 0.55);
+}
+
+#MainMenu, footer {
+  visibility: hidden;
+}
+
+[data-testid="stMetric"] {
+  border: 1px solid var(--sg-line);
+  border-radius: var(--sg-radius);
+  padding: 0.95rem 1rem;
+  background: var(--sg-panel);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+}
+
+[data-testid="stMetric"] label,
+[data-testid="stMetric"] [data-testid="stMetricLabel"] {
+  color: var(--sg-muted) !important;
+}
+
+.stButton > button,
+[data-testid="stDownloadButton"] button {
+  border: 1px solid rgba(37, 99, 235, 0.28);
+  border-radius: var(--sg-radius);
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.08);
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.stButton > button:hover,
+[data-testid="stDownloadButton"] button:hover {
+  border-color: rgba(37, 99, 235, 0.48);
+  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.12);
+  transform: translateY(-1px);
+}
+
+.stButton > button:focus-visible,
+[data-testid="stDownloadButton"] button:focus-visible,
+textarea:focus,
+input:focus {
+  outline: 2px solid rgba(37, 99, 235, 0.65) !important;
+  outline-offset: 2px;
+}
+
+[data-testid="stDataFrame"],
+[data-testid="stTable"],
+[data-testid="stCodeBlock"],
+[data-testid="stExpander"] {
+  border-radius: var(--sg-radius);
+}
+
+[data-testid="stExpander"] {
+  border: 1px solid rgba(203, 213, 225, 0.72);
+  background: rgba(255, 255, 255, 0.72);
+}
+
+[data-testid="stTabs"] button[aria-selected="true"] {
+  color: var(--sg-blue);
+  border-bottom-color: var(--sg-blue);
+}
+
+code, pre, .stCodeBlock {
+  font-family: "Cascadia Code", Consolas, monospace !important;
+}
+
+@keyframes sgBroadcastSweep {
+  from { transform: translateX(-42%); opacity: 0.28; }
+  50% { opacity: 0.72; }
+  to { transform: translateX(142%); opacity: 0.22; }
+}
+
+@keyframes sgSoftPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.28); }
+  50% { box-shadow: 0 0 0 8px rgba(5, 150, 105, 0); }
+}
+
+.sg-soft-panel {
+  border: 1px solid rgba(203, 213, 225, 0.9);
+  border-radius: var(--sg-radius);
+  padding: 0.9rem 1rem;
+  background: rgba(255, 255, 255, 0.74);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+}
+
+.sg-broadcast {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(125, 211, 252, 0.24);
+  border-radius: var(--sg-radius);
+  padding: clamp(1rem, 2.2vw, 1.7rem);
+  margin: 0.75rem 0 1rem;
+  color: #e5edf7;
+  background:
+    linear-gradient(120deg, rgba(8, 47, 73, 0.92), rgba(15, 23, 42, 0.95) 46%, rgba(6, 78, 59, 0.92)),
+    #0f172a;
+  box-shadow: 0 18px 46px rgba(15, 23, 42, 0.18);
+}
+
+.sg-broadcast::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.72), transparent 82%);
+  pointer-events: none;
+}
+
+.sg-broadcast::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 38%;
+  background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.18), transparent);
+  animation: sgBroadcastSweep 5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.sg-broadcast > * {
+  position: relative;
+  z-index: 1;
+}
+
+.sg-broadcast-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.sg-broadcast-title {
+  margin: 0;
+  color: #f8fafc;
+  font-size: clamp(1.7rem, 3.6vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: 0;
+}
+
+.sg-broadcast-subtitle {
+  margin: 0.35rem 0 0;
+  color: #b6c7dd;
+  font-size: 0.95rem;
+}
+
+.sg-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid rgba(52, 211, 153, 0.44);
+  border-radius: 999px;
+  padding: 0.35rem 0.65rem;
+  color: #bbf7d0;
+  background: rgba(5, 150, 105, 0.14);
+  white-space: nowrap;
+}
+
+.sg-live-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: #34d399;
+  animation: sgSoftPulse 1.5s ease-in-out infinite;
+}
+
+.sg-broadcast-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.sg-kpi {
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  border-radius: var(--sg-radius);
+  padding: 0.95rem;
+  background: rgba(15, 23, 42, 0.46);
+}
+
+.sg-kpi label {
+  display: block;
+  color: #9fb2ca;
+  font-size: 0.78rem;
+}
+
+.sg-kpi strong {
+  display: block;
+  margin-top: 0.3rem;
+  color: #f8fafc;
+  font-size: clamp(1.35rem, 2.8vw, 2.2rem);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.sg-kpi small {
+  display: block;
+  margin-top: 0.45rem;
+  color: #b6c7dd;
+  min-height: 1.2em;
+}
+
+.sg-feed {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 1rem;
+}
+
+.sg-feed-item {
+  display: grid;
+  grid-template-columns: minmax(7rem, 0.8fr) minmax(5rem, 0.7fr) minmax(7rem, 0.8fr) minmax(0, 2fr);
+  gap: 0.75rem;
+  align-items: center;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: var(--sg-radius);
+  padding: 0.65rem 0.75rem;
+  background: rgba(15, 23, 42, 0.38);
+}
+
+.sg-feed-item span {
+  color: #cbd5e1;
+  overflow-wrap: anywhere;
+}
+
+.sg-status-pill {
+  display: inline-flex;
+  width: fit-content;
+  border-radius: 999px;
+  padding: 0.18rem 0.55rem;
+  color: #f8fafc;
+  background: rgba(37, 99, 235, 0.68);
+  font-weight: 700;
+}
+
+.sg-status-pill.allow,
+.sg-status-pill.safe {
+  background: rgba(5, 150, 105, 0.78);
+}
+
+.sg-status-pill.warn,
+.sg-status-pill.warning {
+  background: rgba(217, 119, 6, 0.82);
+}
+
+.sg-status-pill.block,
+.sg-status-pill.error,
+.sg-status-pill.deny {
+  background: rgba(220, 38, 38, 0.84);
+}
+
+@media (max-width: 800px) {
+  [data-testid="stAppViewContainer"] > .main .block-container {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .sg-broadcast-header {
+    display: block;
+  }
+
+  .sg-live-pill {
+    margin-top: 0.75rem;
+  }
+
+  .sg-broadcast-kpis,
+  .sg-feed-item {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+""",
+        unsafe_allow_html=True,
+    )
 
 
 def _render_startup_animation() -> None:
@@ -420,6 +744,142 @@ def _sidebar_storage() -> None:
         with st.expander("默认知识源", expanded=False):
             for path in stores.knowledge_files:
                 st.code(str(path), language="text")
+
+
+def _run_broadcast_info(record: Any) -> dict[str, str]:
+    payload = _safe_dict(getattr(record, "payload", {}))
+    summary = _safe_dict(payload.get("summary"))
+    verdict = str(summary.get("verdict") or payload.get("verdict") or "unknown")
+    confidence = str(summary.get("confidence") or payload.get("confidence") or "—")
+    language = str(summary.get("detected_language") or payload.get("detected_language") or "unknown")
+    dynamic_risk = str(summary.get("dynamic_risk") or payload.get("dynamic_risk") or "—")
+    updated_at = _format_bj_time(payload.get("_updated_at", payload.get("_created_at", "")))
+    run_id = str(getattr(record, "run_id", ""))
+    return {
+        "run_id": run_id,
+        "short_run_id": run_id[:8] if run_id else "—",
+        "time": updated_at or "—",
+        "verdict": verdict,
+        "confidence": confidence,
+        "language": language,
+        "dynamic_risk": dynamic_risk,
+    }
+
+
+def _verdict_class(verdict: Any) -> str:
+    text = str(verdict or "").strip().lower()
+    if "block" in text or "deny" in text or "error" in text:
+        return "block"
+    if "warn" in text or "warning" in text:
+        return "warn"
+    if "allow" in text or "safe" in text or "pass" in text:
+        return "allow"
+    return "unknown"
+
+
+def _go_broadcast_page() -> None:
+    st.session_state["nav_page"] = "大屏播报"
+
+
+def _render_broadcast_page(stores: Any) -> None:
+    st.title("大屏播报")
+
+    c_refresh, c_interval, c_action = st.columns([1, 1, 2])
+    auto_refresh = c_refresh.checkbox("自动刷新", value=False, key="broadcast_auto_refresh")
+    refresh_seconds = c_interval.slider(
+        "刷新间隔（秒）",
+        min_value=5,
+        max_value=60,
+        value=10,
+        step=5,
+        key="broadcast_refresh_seconds",
+    )
+    if c_action.button("立即刷新", width="stretch"):
+        st.rerun()
+
+    recent_runs = stores.run_repo.list_runs(limit=8)
+    total_runs = stores.run_repo.count_runs()
+    recent_infos = [_run_broadcast_info(record) for record in recent_runs]
+    latest = recent_infos[0] if recent_infos else {
+        "run_id": "",
+        "short_run_id": "—",
+        "time": "—",
+        "verdict": "等待运行",
+        "confidence": "—",
+        "language": "—",
+        "dynamic_risk": "—",
+    }
+    verdict_classes = [_verdict_class(info["verdict"]) for info in recent_infos]
+    blocked_count = sum(1 for item in verdict_classes if item == "block")
+    warn_count = sum(1 for item in verdict_classes if item == "warn")
+    allow_count = sum(1 for item in verdict_classes if item == "allow")
+    now_bj = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M:%S")
+
+    if recent_infos:
+        feed_items = "\n".join(
+            (
+                '<div class="sg-feed-item">'
+                f'<span>{_html(info["time"])}</span>'
+                f'<span class="sg-status-pill {_verdict_class(info["verdict"])}">{_html(info["verdict"])}</span>'
+                f'<span>{_html(info["language"])} / risk {_html(info["dynamic_risk"])}</span>'
+                f'<span>run_id { _html(info["short_run_id"]) } · confidence { _html(info["confidence"]) }</span>'
+                "</div>"
+            )
+            for info in recent_infos
+        )
+    else:
+        feed_items = (
+            '<div class="sg-feed-item">'
+            '<span>暂无记录</span><span class="sg-status-pill">standby</span>'
+            '<span>等待测试台执行审计</span><span>运行后将自动出现在这里</span>'
+            "</div>"
+        )
+
+    st.markdown(
+        f"""
+<section class="sg-broadcast">
+  <div class="sg-broadcast-header">
+    <div>
+      <h2 class="sg-broadcast-title">Static Security Gate 实时播报</h2>
+      <p class="sg-broadcast-subtitle">北京时间 {_html(now_bj)} · latest run {_html(latest["short_run_id"])}</p>
+    </div>
+    <div class="sg-live-pill"><span class="sg-live-dot"></span>LIVE MONITOR</div>
+  </div>
+  <div class="sg-broadcast-kpis">
+    <div class="sg-kpi"><label>运行记录总数</label><strong>{_html(total_runs)}</strong><small>SQLite 本地记录</small></div>
+    <div class="sg-kpi"><label>最新结论</label><strong>{_html(latest["verdict"])}</strong><small>{_html(latest["time"])}</small></div>
+    <div class="sg-kpi"><label>最近阻断 / 警告</label><strong>{_html(blocked_count)} / {_html(warn_count)}</strong><small>最近 {len(recent_infos)} 条记录</small></div>
+    <div class="sg-kpi"><label>最近放行</label><strong>{_html(allow_count)}</strong><small>language {_html(latest["language"])}</small></div>
+  </div>
+  <div class="sg-feed">
+    {feed_items}
+  </div>
+</section>
+""",
+        unsafe_allow_html=True,
+    )
+
+    if recent_infos:
+        with st.expander("播报数据表", expanded=False):
+            st.dataframe(
+                [
+                    {
+                        "时间": info["time"],
+                        "verdict": info["verdict"],
+                        "confidence": info["confidence"],
+                        "语言": info["language"],
+                        "动态风险": info["dynamic_risk"],
+                        "run_id": info["run_id"],
+                    }
+                    for info in recent_infos
+                ],
+                width="stretch",
+                hide_index=True,
+            )
+
+    if auto_refresh:
+        time.sleep(int(refresh_seconds))
+        st.rerun()
 
 
 def _render_run_detail_page(stores: Any) -> None:
@@ -732,24 +1192,24 @@ def _render_run_detail_page(stores: Any) -> None:
 
 def _render_guard_console_page(stores: Any) -> None:
     st.title("Agent Guard Console")
-    st.caption("以日志与审计可观测为主。")
 
     recent_runs = stores.run_repo.list_runs(limit=20)
     total_runs = stores.run_repo.count_runs()
-    m1, m2, m3 = st.columns(3)
-    m1.metric("运行记录总数", total_runs)
-    m2.metric("最近记录", len(recent_runs))
+    latest_verdict = "—"
     if recent_runs:
         latest_payload = _safe_dict(recent_runs[0].payload)
         latest_summary = _safe_dict(latest_payload.get("summary"))
-        latest_verdict = (
+        latest_verdict = str(
             latest_summary.get("verdict")
             or latest_payload.get("verdict")
             or "unknown"
         )
-        m3.metric("最近 verdict", str(latest_verdict))
-    else:
-        m3.metric("最近 verdict", "—")
+
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("运行记录总数", total_runs)
+    m2.metric("最近记录", len(recent_runs))
+    m3.metric("最近 verdict", latest_verdict)
+    m4.button("打开大屏播报", width="stretch", on_click=_go_broadcast_page)
 
     if recent_runs:
         st.markdown("**最近守卫日志**")
@@ -787,12 +1247,10 @@ def _render_guard_console_page(stores: Any) -> None:
 def _render_audit_page(stores: Any, *, embedded_mode: bool = False) -> None:
     if embedded_mode:
         st.markdown("### 审计测试面板")
-        st.caption("该区域用于手工测试输入与流水线；首页默认聚焦日志可观测。")
     else:
         st.title("测试台（安全审计与插件联调）")
         st.caption(
             "这是测试界面：用于手工验证守卫插件能力与审计流程。"
-           
         )
     if st.session_state.get("_replay_notice"):
         st.success(str(st.session_state.pop("_replay_notice")))
@@ -1092,11 +1550,12 @@ def _render_audit_page(stores: Any, *, embedded_mode: bool = False) -> None:
 def main() -> None:
     st.set_page_config(page_title="Reflex 静态安全门", layout="wide")
     _ensure_audit_defaults()
+    _apply_presentation_theme()
     _render_startup_animation()
     stores = _runtime_stores()
 
     with st.sidebar:
-        st.radio("页面", ["守卫日志", "测试台", "运行详情"], key="nav_page")
+        st.radio("页面", ["守卫日志", "测试台", "运行详情", "大屏播报"], key="nav_page")
 
     _sidebar_env()
     _sidebar_storage()
@@ -1104,6 +1563,8 @@ def main() -> None:
     current_page = st.session_state.get("nav_page")
     if current_page == "运行详情":
         _render_run_detail_page(stores)
+    elif current_page == "大屏播报":
+        _render_broadcast_page(stores)
     elif current_page == "守卫日志":
         _render_guard_console_page(stores)
     else:
